@@ -1,0 +1,6 @@
+ Plate Number ,Owner Name,Vehicle Type,Vehicle Color,Driving License Expiry,Registration Certificate (RC) Expiry,Insurance Expiry,Road Tax Expiry,Pollution Under Control (PUC) ,Blacklisted Vehicle,Stolen Vehicle Status
+UP65AB1234,Rahul Sharma,Car,White,1-Aug-28,10-May-28,3-Jan-28,4-Jan-28,5-Jan-28,No,No
+DL01CD5678,Aman Verma,Car,Black,1-Jan-23,15-Jan-20,1-Jan-26,3-Aug-26,5-Aug-26,Yes,No
+MH12EF9012,Ravi Kumar,Car,Red,1-Jan-27,1-Jan-30,1-Jan-24,4-Sep-25,4-Oct-27,No,No
+RJ14GH3456,Dinesh Choudhary ,Car,Blue,1-Jul-27,2-Jan-27,5-Aug-26,4-Jan-27,5-Jan-27,No,No
+GJ05JK7890,Priya Patel ,Car,Silver,1-Jan-27,8-Jun-27,5-Feb-26,6-May-26,5-Jan-27,No,Yes
