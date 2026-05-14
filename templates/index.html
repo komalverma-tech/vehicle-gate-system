@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-based Automated Vehicle Access Control System</title>
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --green-tint: #e8f5e9;
+            --green-text: #2e7d32;
+            --red-tint: #ffebee;
+            --red-text: #c62828;
+            --dark-forest: #1b3b22;
+            --neon-green: #76ff03;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .dashboard-header {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #555;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-container { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .telemetry-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        .telemetry-label { color: #666; font-size: 0.95rem; }
+        .telemetry-value { font-weight: 600; }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+            background-color: #9e9e9e;
+        }
+        .status-dot.active { background-color: #4caf50; }
+        .status-dot.alarm { background-color: #f44336; }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .sim-btn {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .sim-btn.grant { background-color: var(--green-tint); color: var(--green-text); border-color: #c8e6c9; }
+        .sim-btn.deny { background-color: var(--red-tint); color: var(--red-text); border-color: #ffcdd2; }
+        .sim-btn:hover { filter: brightness(0.95); }
+
+        /* Access Banner Design mapping screenshot */
+        .display-screen {
+            background-color: var(--dark-forest);
+            border-radius: 8px;
+            padding: 24px;
+            color: var(--neon-green);
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .screen-title { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 2px; opacity: 0.8; }
+        .screen-plate { font-size: 2.25rem; font-weight: 700; margin: 10px 0; letter-spacing: 3px; }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .badge.allowed { background-color: var(--green-tint); color: var(--green-text); }
+        .badge.denied { background-color: var(--red-tint); color: var(--red-text); }
+
+        /* Logs Table Layout Layout Fixes */
+        .log-card { background: var(--card-bg); border-radius: 12px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .log-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .log-title { font-size: 1.1rem; font-weight: 600; margin: 0; }
+        
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { color: #888; font-weight: 500; padding: 12px; border-bottom: 2px solid #f1f1f1; font-size: 0.9rem; }
+        td { padding: 14px 12px; border-bottom: 1px solid #f9f9f9; font-size: 0.95rem; }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-header">AI-based automated vehicle access control panel</div>
+
+    <div class="grid-container">
+        <div class="card">
+            <div>
+                <div class="telemetry-row">
+                    <span class="telemetry-label">Gate Position</span>
+                    <span class="telemetry-value" id="gate-pos">—</span>
+                </div>
+                <div class="telemetry-row">
+                    <span class="telemetry-label">HC-SR04 distance</span>
+                    <span class="telemetry-value" id="sr04-dist">— cm</span>
+                </div>
+                <div class="telemetry-row">
+                    <span class="telemetry-label">ESP32-CAM</span>
+                    <span class="telemetry-value" style="color: #2e7d32;"><span class="status-dot active"></span>Live stream active</span>
+                </div>
+                <div class="telemetry-row">
+                    <span class="telemetry-label">Green LED</span>
+                    <span class="telemetry-value"><span class="status-dot" id="dot-green"></span><span id="txt-green">Off</span></span>
+                </div>
+                <div class="telemetry-row">
+                    <span class="telemetry-label">Red LED / buzzer</span>
+                    <span class="telemetry-value"><span class="status-dot" id="dot-red"></span><span id="txt-red">Off</span></span>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="sim-btn grant" onclick="triggerSimulation('UP65AB1234')">Simulate granted</button>
+                <button class="sim-btn deny" onclick="triggerSimulation('DL01CD5678')">Simulate denied</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="display-screen">
+                <div class="screen-title" id="screen-status">SYSTEM READY</div>
+                <div class="screen-plate" id="screen-plate">—— —— ——</div>
+            </div>
+            <div>
+                <p style="margin: 6px 0; color: #555;"><strong>Owner:</strong> <span id="meta-owner">—</span></p>
+                <p style="margin: 6px 0; color: #555;"><strong>System Evaluation:</strong> <span id="meta-status" class="badge denied">No Entry</span></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="log-card">
+        <div class="log-header">
+            <h3 class="log-title">Recent access log</h3>
+        </div>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Plate Number</th>
+                        <th>Owner Name</th>
+                        <th>Status</th>
+                        <th>Gate Action</th>
+                    </tr>
+                </thead>
+                <tbody id="log-table-body">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function fetchSystemUpdates() {
+            try {
+                const response = await fetch('/api/telemetry');
+                const data = await response.json();
+                
+                // 1. Update Hardware Monitoring Panels
+                document.getElementById('gate-pos').innerText = data.hardware.gate_position;
+                document.getElementById('sr04-dist').innerText = data.hardware.distance;
+                
+                // Toggle status indicator states
+                document.getElementById('dot-green').className = data.hardware.green_led === "On" ? "status-dot active" : "status-dot";
+                document.getElementById('txt-green').innerText = data.hardware.green_led;
+                document.getElementById('dot-red').className = data.hardware.red_led_buzzer === "On" ? "status-dot alarm" : "status-dot";
+                document.getElementById('txt-red').innerText = data.hardware.red_led_buzzer;
+
+                // 2. Refresh Screen Monitor Frame
+                document.getElementById('screen-status').innerText = "Access " + data.current_vehicle.status;
+                document.getElementById('screen-plate').innerText = data.current_vehicle.plate;
+                document.getElementById('meta-owner').innerText = data.current_vehicle.owner;
+                document.getElementById('meta-status').innerText = data.current_vehicle.status;
+                document.getElementById('meta-status').className = `badge ${data.current_vehicle.badge_class}`;
+
+                // 3. Clear and redraft elements into log records to prevent overlapping layouts
+                const tbody = document.getElementById('log-table-body');
+                tbody.innerHTML = "";
+                data.logs.forEach(log => {
+                    const row = `<tr>
+                        <td>${log.time}</td>
+                        <td style="font-family: monospace; font-weight:600;">${log.plate}</td>
+                        <td>${log.owner}</td>
+                        <td><span class="badge ${log.status === 'Allowed' ? 'allowed' : 'denied'}">${log.status}</span></td>
+                        <td style="color: ${log.gate === 'Opened' ? '#2e7d32' : '#c62828'}; font-weight:600;">${log.gate}</td>
+                    </tr>`;
+                    tbody.innerHTML += row;
+                });
+
+            } catch (error) {
+                console.error("Error updates metrics sync:", error);
+            }
+        }
+
+        async function triggerSimulation(mockPlate) {
+            await fetch('/api/process_plate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ plate: mockPlate })
+            });
+            fetchSystemUpdates();
+        }
+
+        // Continual updates to mirror live telemetry frames
+        setInterval(fetchSystemUpdates, 1000);
+        window.onload = fetchSystemUpdates;
+    </script>
+</body>
+</html>
